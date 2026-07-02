@@ -1193,7 +1193,15 @@ def api_custom_tags_add_subcategory():
     if not cn or not sn: return jsonify({"error": "参数不完整"}), 400
     custom = read_json(CUSTOM_DIR / "custom_tags.json", {"categories": []})
     cat = next((c for c in custom["categories"] if c["name"] == cn), None)
-    if not cat: return jsonify({"error": "大类不存在"}), 404
+    # 如果在 custom_tags.json 中没找到，尝试从 tags.json（内置库）中查找并自动创建
+    if not cat:
+        tags = read_json(DATA_DIR / "tags.json", {"categories": []})
+        found = next((c for c in tags.get("categories", []) if c["name"] == cn), None)
+        if not found:
+            return jsonify({"error": "大类不存在"}), 404
+        # 在 custom_tags.json 中创建该大类的骨架
+        custom["categories"].append({"name": cn, "subcategories": []})
+        cat = custom["categories"][-1]
     if any(s["name"] == sn for s in cat["subcategories"]):
         return jsonify({"error": "子类别已存在"}), 400
     cat["subcategories"].append({"name": sn, "tags": []})
@@ -1656,7 +1664,7 @@ def api_tag_img_delete():
 
 if __name__ == "__main__":
     print("=" * 50)
-    print("  超级无敌魔导书 - AI绘画提示词组合器  v1.0.81")
+    print("  超级无敌魔导书 - AI绘画提示词组合器  v1.0.82")
     print("  访问 http://127.0.0.1:5802")
     print("=" * 50)
     app.run(host="0.0.0.0", port=5802, debug=False, threaded=True)
