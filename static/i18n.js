@@ -14,6 +14,60 @@
     '🔄 检查更新': '🔄 Check Update',
     '🗑 清空全部': '🗑 Clear All',
     '❓ 使用说明': '❓ Guide',
+    // 无 emoji 版本（顶部按钮用 SVG 图标，文本节点不包含 emoji）
+    ' 基础质量词': ' Quality Tags',
+    ' 手气不错': ' Lucky',
+    ' 随机权重': ' Rand Weight',
+    ' 批量导出': ' Export',
+    ' 检查更新': ' Check Update',
+    ' 清空全部': ' Clear All',
+    ' 使用说明': ' Guide',
+    ' 设置': ' Settings',
+    ' 免责声明': ' Disclaimer',
+    ' 全屏': ' Fullscreen',
+    ' 标签分类': ' Categories',
+    ' 我的收藏': ' Favorites',
+    ' 预设组合': ' Presets',
+    ' 历史记录': ' History',
+    ' 随机配置': ' Rand Profiles',
+    ' 短语标签': ' Phrase Tags',
+    ' 单一标签': ' Single Tags',
+    // 返图区工具栏
+    ' 返图': ' Results',
+    ' 相册': ' Album',
+    ' 刷新': ' Refresh',
+    ' output': ' output',
+    ' 全部预览': ' Preview All',
+    ' 权重': ' Weight',
+    ' 空隔转换': ' Space Mode',
+    // 预览/提示词按钮
+    ' 复制英文': ' Copy EN',
+    ' 复制中文': ' Copy CN',
+    ' 批量添加': ' Batch Add',
+    ' 保存预设': ' Save Preset',
+    // 模板区
+    ' 保存': ' Save',
+    ' 加载': ' Load',
+    // 润色区
+    ' 发送润色': ' Send Refine',
+    ' 复制结果': ' Copy Result',
+    ' 加载预设': ' Load Preset',
+    ' 润色记录': ' History',
+    // ComfyUI 区
+    ' 生图': ' Generate',
+    ' 正负绑定': ' CLIP Bind',
+    ' 工作流参数': ' WF Params',
+    ' 端口': ' Port',
+    ' 模型': ' Models',
+    ' 批量添加标签': ' Batch Add Tags',
+    ' 保存并关闭': ' Save & Close',
+    ' 反推并生图': ' Reverse & Gen',
+    ' 发送生图': ' Send Gen',
+    ' 保存当前配置': ' Save Config',
+    ' 复制': ' Copy',
+    ' 发送': ' Send',
+    ' 选择图片': ' Choose Image',
+    ' 立即重启': ' Restart Now',
 
     // ---- 左侧面板 ----
     '📁 标签分类': '📁 Categories',
@@ -245,6 +299,44 @@
     '我的': 'Mine',
     '加载': 'Load',
     '重置': 'Reset',
+    // ---- 美化弹窗标题（缺失翻译）----
+    '🖼 全部返图': '🖼 All Images',
+    '相册管理': '📂 Album Manager',
+    '🧩 防冲突规则': '🧩 Conflict Rules',
+    '常用分辨率': '📐 Resolution',
+    '⚙ 界面设置': '⚙ UI Settings',
+    '加载模板': '📂 Load Template',
+    '润色记录': '📜 Refine History',
+    '润色预设': '📂 Refine Presets',
+    '⚙ 工作流参数': '⚙ Workflow Params',
+    // ---- 美化按钮文本 ----
+    '批量功能': 'Batch Actions',
+    '选择图片': 'Choose Image',
+    '✕ 移除': '✕ Remove',
+    '移除': 'Remove',
+    '确认': 'Confirm',
+    '确认删除 (': 'Confirm Delete (',
+    '确认删除 (5次)': 'Confirm Delete (5 times)',
+    '确认删除 (4次)': 'Confirm Delete (4 times)',
+    '确认删除 (3次)': 'Confirm Delete (3 times)',
+    '确认删除 (2次)': 'Confirm Delete (2 times)',
+    '确认删除 (1次)': 'Confirm Delete (1 time)',
+    '📖 使用说明 ▼': '📖 Guide ▼',
+    '📖 使用说明 ▲': '📖 Guide ▲',
+    // ---- v1.0.81 新按钮 ----
+    '✚ 添加': '✚ Add',
+    '⚙ 卡片': '⚙ Cards',
+    '📋 浏览全部': '📋 Browse All',
+    '浏览全部标签': 'Browse all tags',
+    '⚙ 标签卡片设置': '⚙ Tag Card Settings',
+    '设置每个标签卡片最多保存的图片数量。新图片超过上限时，最旧的图片将被自动清理。': 'Set max images per tag card. Oldest will be auto-removed when exceeded.',
+    '每卡片最多': 'Max per card',
+    '张图片': 'images',
+    '当前已关联的图片不受影响，新图片接入时生效。': 'Existing images not affected. New images follow the new limit.',
+    '勾选要删除的标签，点击下方按钮批量删除': 'Check tags to delete, then click batch delete below',
+    '按住鼠标左键拖拽可批量勾选': 'Hold left mouse button and drag to batch select',
+    '☐ 全选': '☐ Select All',
+    '☑ 全选': '☑ Select All',
   };
 
   // ==================== 关键词替换表（部分匹配） ====================
@@ -291,6 +383,8 @@
     '🚀 生图时自动发送': '🚀 Auto-send on generate',
     // AI润色区 tips
     '将标签提示词发送给大模型，转为自然语言描述。': 'Send tags to LLM for natural language conversion.',
+    // 美化遗漏
+    '大类: ': 'Category: ',
     // 其他常见片段
     '例如：': 'e.g.: ',
     '，系统会自动查找匹配的标签添加到当前面板。': ', matched tags will be auto-added.',
@@ -299,6 +393,17 @@
     '最新 ': 'Latest ',
     '，当前 v': ', current v',
     '点击自动更新将下载并安装新版本': 'Click to download and install new version',
+    // v1.0.81
+    '🗑 删除选中 (': '🗑 Delete Selected (',
+    '删除选中 (': 'Delete Selected (',
+    '已设置每卡片最多 ': 'Set max ',
+    ' 张图片': ' images per card',
+    '已批量删除 ': 'Batch deleted ',
+    ' 个标签': ' tags',
+    ' 个标签，': ' tags, ',
+    ' 个失败': ' failed',
+    '确定要删除以下 ': 'Delete the following ',
+    ' 个标签吗？此操作不可恢复。': ' tags? This cannot be undone.',
   };
 
   // ==================== Title 属性翻译 ====================
@@ -344,6 +449,10 @@
     '查看相册': 'View album',
     '删除(需5次)': 'Delete (5 clicks)',
     '展开/收起相册': 'Expand/Collapse albums',
+    // ---- v1.0.81 ----
+    '卡片设置': 'Card Settings',
+    '浏览全部标签': 'Browse all tags',
+    '批量删除标签': 'Batch delete tags',
   };
 
   // ==================== 分类名翻译 ====================
@@ -600,7 +709,10 @@
             }
           }
           if (m.type === 'characterData') {
-            translateNode(m.target);
+            // 避免重复翻译已处理的节点（translateNode 修改 textContent 会触发 characterData）
+            var _t = m.target;
+            if (_t && _t.textContent && MAP.hasOwnProperty(_t.textContent)) continue;
+            translateNode(_t);
           }
         }
       } catch(e) {
@@ -714,9 +826,6 @@
   // ==================== 初始化 ====================
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', doTranslate);
-    document.addEventListener('readystatechange', function() {
-      if (document.readyState === 'interactive') doTranslate();
-    });
   } else {
     doTranslate();
   }
@@ -747,4 +856,8 @@
   };
 
   window.i18nLang = function() { return lang; };
+  // 暴露 walk 给外部，供 app.js 在动态渲染后调用
+  window.i18nReWalk = function() {
+    if (lang !== 'zh') walk(document.body);
+  };
 })();

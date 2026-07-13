@@ -1,5 +1,17 @@
 # 更新日志
 
+## [1.0.83] - 2026-07-13
+
+### 🐛 Bug 修复
+- 🌐 **切换英文界面卡死/不生效**：
+  - 移除 `readystatechange` 重复事件监听，避免 `doTranslate` 执行两次导致浏览器卡住
+  - 修复 `characterData` mutation 递归翻译循环（检查已翻译节点跳过）
+  - 补全 MAP/KW/TITLES 中缺失的 50+ 条翻译（模态框标题、按钮文本、动态计数、工具提示等）
+  - 新增 `window.i18nReWalk()` 函数，在 `renderGrid`/`refreshPanel`/`renderFavs`/`doSearch`/`clearSearch`/`loadAllData` 等关键渲染函数末尾自动调用，确保动态生成的按钮文本也被翻译
+  - `renderGrid` 中 `⚙ 卡片`/`📋 浏览全部` 等按钮改用 `tt()` 包裹
+  - 修复顶部按钮文本节点含前导空格（` 使用说明`）导致精确匹配失败的问题
+  - 修复之前补括号时在文件末尾多加了 `))` 导致 JS 语法错误、`i18nSwitch` 未注册的问题
+
 ## [1.0.82] - 2026-07-02
 
 ### 🐛 Bug 修复
