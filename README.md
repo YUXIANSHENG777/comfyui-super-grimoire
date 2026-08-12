@@ -1,3 +1,5 @@
+
+
 # 🪄 超级无敌魔导书 — AI绘画提示词组合器
 
 > 🪄 让 AI 绘画提示词像魔法一样简单 — 桌面/手机双端，选标签即出图，一键发送 ComfyUI
@@ -130,9 +132,10 @@
 ## 首次使用指南
 
 ### 运行环境
-- Windows 系统，安装 Python 3
+- Windows 系统，Python 3.10 及以上
 - Chrome / Edge 浏览器（桌面端），手机浏览器（手机端）
 - 可选：ComfyUI（生图）、LM Studio / Ollama（AI 润色）
+- 💡 首次运行若提示缺少 Flask 依赖，双击 `start.bat` 或 `python launch.py` 将自动安装 `flask` 和 `openpyxl`
 
 ### 启动步骤
 1. 双击 `start.bat` 或命令行运行 `python launch.py`
