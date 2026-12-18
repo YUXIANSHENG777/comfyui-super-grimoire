@@ -1,5 +1,28 @@
 # 更新日志
 
+## [1.1.0] - 2026-12-19
+
+### ✨ 新功能（Rust 版）
+- 🚀 **一键启动脚本**：新增 `start-rs.bat`，双击启动服务并自动打开浏览器（支持 `GRIMOIRE_PORT` / `GRIMOIRE_NO_BROWSER`）
+- 📦 **打包分发**：新增 `package.ps1` / `package.bat`，自动构建并打包 `dist/SuperGrimoire-Rust-v版本.zip`（含 exe、静态资源、标签库、工作流、启动脚本、文档）
+- 🩺 **运行日志**：关键事件写入 `user_data/logs/app.log`，单文件 2MB 自动滚动保留 4 份历史；记录启动、标签缓存加载、生图提示词注入/宽高覆盖/随机种子、提交结果、回收站、上传、LLM 请求、更新与各类错误
+- 🩺 **诊断页**：新增 `/diag.html`（设置弹窗「🩺 诊断日志」入口，`/diag` 自动跳转），展示应用信息、路径、存储统计、标签缓存、ComfyUI 在线状态与延迟、健康检查，支持查看/刷新/清空日志
+- 🔌 **诊断接口**：`GET /api/diag`、`GET /api/diag/logs?limit=N`、`POST /api/diag/logs/clear`
+- 🌿 **GitHub 分支**：Rust 版发布在 `rust` 分支
+
+### 🐛 Bug 修复
+- 修复静态文件、`/api/presets/delete|export`、`/api/history` 的路径穿越（反斜杠/编码分隔符绕过）
+- 非法或空 JSON 请求体不再覆盖写入 `custom_tags.json` / LLM 配置 / 润色预设（返回 400 且不改文件；同步接口校验必须为 JSON 对象）
+- 修复工作流 `file` 参数路径穿越（仅允许 `workflows/` 下单层文件名）
+- 修复 Windows 回收站删除失效（`canonicalize` 返回 `\\?\` 前缀导致 `SHFileOperationW` 失败）
+- 修复旧版 UI 格式工作流 `[输入名, 连线id]` 未还原为连线、生成前节点顶层 `title` 未清理、`loadimage-nodes` 对 `class_type` 优先级与原版不一致
+- 请求体上限由 axum 默认 2MB 放宽至 256MB，大图上传 / 大同步数据不再被拒
+
+### ⚡ 优化
+- 标签库内存缓存 + 预序列化 JSON（`/api/tags`、`/api/search`、`/api/presets` 提速 1.5~2.5 倍，并发约 2 倍）
+- 静态文件与绑定/标签图片改为流式发送，支持 ETag / Last-Modified / 304、单段 Range 206/416
+- 绑定目录扫描移入阻塞线程池（`spawn_blocking`）
+
 ## [1.0.83] - 2026-07-13
 
 ### 🐛 Bug 修复

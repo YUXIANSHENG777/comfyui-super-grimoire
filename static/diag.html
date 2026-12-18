@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>超级无敌魔导书 v1.1.0 — 诊断与日志</title>
+<style>
+:root{--bg:#0f1117;--panel:#181b24;--panel2:#1f232e;--border:#2a2e3b;--text:#e6e8ef;--muted:#8b90a0;--accent:#8b7cf7;--ok:#3fb950;--warn:#d29922;--err:#f85149;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5}
+a{color:var(--accent);text-decoration:none}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:600}
+.badge{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(139,124,247,.18);color:#b7adff;border:1px solid rgba(139,124,247,.35)}
+.spacer{flex:1}
+.ctrl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+button,select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger:hover{border-color:var(--err);color:var(--err)}
+main{padding:16px 20px 40px;max-width:1400px;margin:0 auto;display:grid;gap:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
+.card h2{font-size:13px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:12px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;word-break:break-all;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.check{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.06);font-size:12px}
+.check:last-child{border-bottom:none}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:var(--muted)}
+.dot.ok{background:var(--ok)}
+.dot.bad{background:var(--err)}
+.check .detail{color:var(--muted);word-break:break-all}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px}
+.pill.ok{background:rgba(63,185,80,.15);color:#56d364}
+.pill.bad{background:rgba(248,81,73,.15);color:#ff7b72}
+.logbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:var(--muted)}
+#logBox{margin:0;padding:12px;background:#0b0d12;border:1px solid var(--border);border-radius:8px;max-height:52vh;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-all}
+.l-err{color:#ff7b72}.l-warn{color:#e3b341}.l-info{color:#c9d1d9}.l-ts{color:#6e7681}
+.empty{color:var(--muted);padding:14px 0;text-align:center}
+footer{padding:0 20px 24px;color:var(--muted);font-size:11px;text-align:center}
+@media (max-width:640px){.kv{grid-template-columns:90px 1fr}header{padding:10px 12px}main{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🩺 诊断与日志</h1>
+  <span class="badge" id="verBadge">v-</span>
+  <span class="spacer"></span>
+  <label class="ctrl"><input type="checkbox" id="autoRefresh" checked> 自动刷新(5s)</label>
+  <button id="btnRefresh" class="primary">刷新</button>
+  <a href="/" style="font-size:12px;margin-left:4px">← 返回主界面</a>
+</header>
+<main>
+  <div id="errBox" class="card" style="display:none;border-color:var(--err);color:#ff7b72"></div>
+  <div class="grid">
+    <section class="card"><h2>应用信息</h2><dl class="kv" id="appInfo"></dl></section>
+    <section class="card"><h2>ComfyUI</h2><dl class="kv" id="comfyInfo"></dl></section>
+    <section class="card"><h2>健康检查</h2><div id="checks"><div class="empty">加载中…</div></div></section>
+    <section class="card"><h2>存储统计</h2><dl class="kv" id="storageInfo"></dl></section>
+    <section class="card" style="grid-column:1/-1"><h2>路径</h2><dl class="kv" id="pathInfo"></dl></section>
+  </div>
+  <section class="card">
+    <h2>运行日志 <span class="pill" id="logCount"></span></h2>
+    <div class="logbar">
+      <span>显示最近</span>
+      <select id="logLimit">
+        <option value="100">100 行</option>
+        <option value="200" selected>200 行</option>
+        <option value="500">500 行</option>
+        <option value="1000">1000 行</option>
+      </select>
+      <label><input type="checkbox" id="autoScroll" checked> 自动滚动到底部</label>
+      <span class="spacer" style="flex:1"></span>
+      <span id="logFiles" style="font-size:11px"></span>
+      <button id="btnLogsRefresh">刷新日志</button>
+      <button id="btnLogsClear" class="danger">清空日志</button>
+    </div>
+    <pre id="logBox">加载中…</pre>
+  </section>
+</main>
+<footer>超级无敌魔导书 · Rust 版 · 诊断页仅本机/局域网可访问</footer>
+<script>
+const $ = id => document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function fmtBytes(n){ if(n===null||n===undefined) return '-'; if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(1)+' KB'; if(n<1073741824) return (n/1048576).toFixed(2)+' MB'; return (n/1073741824).toFixed(2)+' GB'; }
+function fmtUptime(s){ s=Math.floor(s||0); const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), sec=s%60; return (d?d+' 天 ':'')+(d||h?h+' 小时 ':'')+m+' 分 '+sec+' 秒'; }
+function kv(obj){ return Object.entries(obj).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+v+'</dd>').join(''); }
+function setErr(msg){ const b=$('errBox'); if(!msg){b.style.display='none';return;} b.style.display=''; b.textContent=msg; }
+let timer=null;
+function renderDiag(d){
+  $('verBadge').textContent = 'v' + d.app.version;
+  document.title = '超级无敌魔导书 v' + d.app.version + ' — 诊断与日志';
+  $('appInfo').innerHTML = kv({
+    '名称': esc(d.app.name),
+    '版本': esc(d.app.version),
+    '启动时间': esc(d.app.started_at),
+    '运行时长': esc(fmtUptime(d.app.uptime_secs)),
+    '进程 PID': esc(d.app.pid),
+    '端口': esc(d.app.port),
+    '系统': esc(d.app.os + ' / ' + d.app.arch),
+    '标签缓存': (d.tags_cache && d.tags_cache.length) ? d.tags_cache.map(k=>'<span class="pill ok">'+esc(k)+' 已缓存</span>').join(' ') : '<span class="pill bad">未加载</span>'
+  });
+  const c = d.comfyui || {};
+  $('comfyInfo').innerHTML = kv({
+    '状态': c.online ? '<span class="pill ok">在线</span>' : '<span class="pill bad">离线</span>',
+    '地址': esc(c.url),
+    '响应延迟': c.latency_ms !== null && c.latency_ms !== undefined ? esc(c.latency_ms + ' ms') : '-',
+    '错误信息': c.error ? '<span style="color:#ff7b72">'+esc(c.error)+'</span>' : '<span style="color:var(--muted)">无</span>'
+  });
+  $('checks').innerHTML = (d.checks||[]).map(x =>
+    '<div class="check"><span class="dot '+(x.ok?'ok':'bad')+'"></span><div><div>'+esc(x.name)+'</div><div class="detail">'+esc(x.detail||'')+'</div></div></div>'
+  ).join('') || '<div class="empty">无检查项</div>';
+  const s = d.storage || {};
+  const logFiles = (s.log_files||[]).map(f => esc(f.name)+' ('+fmtBytes(f.size)+')').join('，') || '无';
+  $('storageInfo').innerHTML = kv({
+    'user_data 总计': esc(fmtBytes(s.user_data_bytes) + ' / ' + (s.user_data_files||0) + ' 个文件'),
+    '标签图片': esc(fmtBytes(s.tag_assets_bytes) + ' / ' + (s.tag_assets_files||0) + ' 个文件'),
+    '预设文件': esc((s.preset_files||0) + ' 个'),
+    '历史记录': esc((s.history_files||0) + ' 个'),
+    '同步记录': esc(s.sync_records === null || s.sync_records === undefined ? '-' : s.sync_records + ' 条'),
+    '日志文件': logFiles
+  });
+  const p = d.paths || {};
+  $('pathInfo').innerHTML = kv({
+    '根目录': esc(p.base), '静态资源': esc(p.static), '标签库': esc(p.data), '工作流': esc(p.workflows),
+    '用户数据': esc(p.user_data), '运行日志': esc(p.logs)
+  });
+}
+async function loadDiag(){
+  try{
+    const r = await fetch('/api/diag', {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    renderDiag(d); setErr('');
+    if (d.checks && d.checks.some(x => !x.ok)) {
+      const bad = d.checks.filter(x => !x.ok).map(x => x.name + ': ' + x.detail);
+      setErr('有检查项未通过 → ' + bad.join('；'));
+    }
+  }catch(e){ setErr('加载诊断信息失败: ' + e.message); }
+}
+async function loadLogs(){
+  try{
+    const limit = $('logLimit').value;
+    const r = await fetch('/api/diag/logs?limit=' + encodeURIComponent(limit), {cache:'no-store'});
+    const d = await r.json();
+    const box = $('logBox');
+    const lines = d.lines || [];
+    $('logCount').textContent = lines.length + ' 行';
+    $('logFiles').textContent = (d.files||[]).map(f => f.name + ' ' + fmtBytes(f.size)).join(' · ');
+    if(!lines.length){ box.innerHTML = '<span class="empty">暂无日志</span>'; return; }
+    box.innerHTML = lines.map(l => {
+      const cls = l.indexOf('] [ERROR]') >= 0 ? 'l-err' : (l.indexOf('] [WARN]') >= 0 ? 'l-warn' : 'l-info');
+      const m = l.match(/^(\[[^\]]+\])\s?(.*)$/);
+      const ts = m ? '<span class="l-ts">' + esc(m[1]) + '</span> ' + esc(m[2]) : esc(l);
+      return '<div class="' + cls + '">' + ts + '</div>';
+    }).join('');
+    if($('autoScroll').checked) box.scrollTop = box.scrollHeight;
+  }catch(e){ $('logBox').textContent = '加载日志失败: ' + e.message; }
+}
+async function refreshAll(){ await Promise.all([loadDiag(), loadLogs()]); }
+$('btnRefresh').addEventListener('click', refreshAll);
+$('btnLogsRefresh').addEventListener('click', loadLogs);
+$('logLimit').addEventListener('change', loadLogs);
+$('btnLogsClear').addEventListener('click', async function(){
+  if(!confirm('确定清空全部运行日志吗？')) return;
+  try{
+    const r = await fetch('/api/diag/logs/clear', {method:'POST'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    await loadLogs();
+  }catch(e){ alert('清空失败: ' + e.message); }
+});
+$('autoRefresh').addEventListener('change', function(){
+  if(this.checked){ if(!timer) timer=setInterval(refreshAll, 5000); }
+  else { clearInterval(timer); timer=null; }
+});
+refreshAll();
+timer = setInterval(refreshAll, 5000);
+</script>
+</body>
+</html>

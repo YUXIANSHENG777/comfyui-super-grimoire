@@ -1,6 +1,4 @@
-__pycache__/
-*.pyc
-user_data/
+/target
+/user_data
+/dist
 *.tmp
-python_portable/
-python-*.zip
