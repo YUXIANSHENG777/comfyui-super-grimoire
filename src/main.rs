@@ -7,6 +7,8 @@ mod bind;
 mod comfyui;
 mod diag;
 mod llm;
+mod mcp;
+mod mcp_tools;
 mod resp;
 mod serve;
 mod state;
@@ -222,6 +224,8 @@ async fn main() {
         .route("/api/diag", get(diag::api_diag))
         .route("/api/diag/logs", get(diag::api_diag_logs))
         .route("/api/diag/logs/clear", post(diag::api_diag_logs_clear))
+        // ---- MCP（智能体接入，Streamable HTTP）----
+        .route("/mcp", post(mcp::handle_mcp).options(mcp::handle_options))
         // ---- 静态文件兜底 ----
         .fallback(static_fallback)
         // 原版 Flask 不限制请求体大小；axum 默认 2MB 会导致大图上传 / 大同步数据失败
@@ -258,7 +262,12 @@ async fn main() {
     println!("  数据目录: {}", st.base.display());
     println!("  日志文件: {}", st.logs_dir.join("app.log").display());
     println!("{}", "=".repeat(50));
-    if let Err(e) = axum::serve(listener, app).await {
+    if let Err(e) = axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .await
+    {
         eprintln!("服务异常退出: {}", e);
         log_error!("服务异常退出: {}", e);
     }

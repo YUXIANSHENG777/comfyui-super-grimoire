@@ -1,5 +1,15 @@
 # 更新日志
 
+## [1.2.0] - 2026-12-19
+
+### ✨ 新功能（Rust 版）
+- 🤖 **智能体接入 MCP**：新增 Streamable HTTP MCP 服务端 `POST /mcp`（JSON-RPC 2.0，无状态），支持 `initialize` / `ping` / `notifications/*` / `tools/list` / `tools/call` / `resources/*` / `prompts/*` / `logging/setLevel` 及批量请求
+- 🧰 **55 个 MCP 工具**：标签库摘要/查询/搜索、自定义标签增删改（`create_tag` / `edit_tag` / `delete_tag` / `create_category` / `delete_category` / `create_subcategory` / `delete_subcategory` / `save_custom_tags`）、冲突规则、预设、历史、同步数据、ComfyUI 工作流/生图/等待/上传/元数据、绑定路径与标签图片、LLM 配置/润色/卸载、诊断与更新日志
+- 📚 **MCP 资源与提示词**：6 个只读资源（`grimoire://presets|custom-tags|workflows|history|diag|changelog`）与 2 个提示词模板（`tag-pack-from-brief`、`generate-image-from-idea`）
+- 🔒 **MCP 安全默认**：仅允许本机回环地址访问并校验 `Origin`（localhost/127.0.0.1），`OPTIONS /mcp` CORS 预检；局域网开放需设置 `GRIMOIRE_MCP_ALLOW_REMOTE=1`
+- 💬 生图体验：`generate_image` 支持 `negative` 自动拼接 `--neg`；`wait_for_generation` 内置轮询等待；`llm_translate` 未传地址/模型/Key 时自动读取已保存 LLM 配置
+- 📝 MCP 客户端连接与每次工具调用写入运行日志；README / DEV / PROJECT_SUMMARY 同步补充 MCP 文档
+
 ## [1.1.0] - 2026-12-19
 
 ### ✨ 新功能（Rust 版）

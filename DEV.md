@@ -10,11 +10,11 @@
 |---|---|
 | 项目目录 | `e:/AI 001/超级魔导书-rs/` |
 | 原项目目录（只读参考，勿改） | `e:/AI 001/超级魔导书/` |
-| Cargo 包名 / 版本 | `super-grimoire` / `1.1.0`（Rust 版，仓库 `rust` 分支） |
+| Cargo 包名 / 版本 | `super-grimoire` / `1.2.0`（Rust 版，仓库 `rust` 分支） |
 | 监听地址 | `0.0.0.0:5802`（可被环境变量覆盖） |
 | 可执行文件 | `target/release/super-grimoire.exe` |
 | 是否 git 仓库 | 是（`rust` 分支，origin → GitHub `YUXIANSHENG777/comfyui-super-grimoire`） |
-| 状态 | v1.1.0：Rust 后端 1:1 移植全部接口 + 运行日志/诊断页/一键启动/打包分发；`cargo build --release` 零警告，接口回归、真实 ComfyUI 512x512 生图链路、分发 zip 均已验证 |
+| 状态 | v1.2.0：Rust 后端 1:1 移植全部接口 + 运行日志/诊断页/一键启动/打包分发 + MCP 智能体接口；`cargo build --release` 零警告，接口回归、真实 ComfyUI 512x512 生图链路、分发 zip、MCP 全面测试均已验证 |
 
 ### 环境变量
 
@@ -85,6 +85,8 @@ e:/AI 001/超级魔导书-rs/
 │   ├── serve.rs           # 文件响应：流式发送、ETag/304、Range
 │   ├── logger.rs          # 运行日志（2MB 滚动）
 │   ├── diag.rs            # 诊断接口 /api/diag*
+│   ├── mcp.rs             # MCP Streamable HTTP 协议（/mcp）
+│   ├── mcp_tools.rs       # MCP 工具定义与执行（内部 HTTP 复用 /api/*）
 │   ├── storage.rs         # 标签/搜索/预设/历史/自定义标签/冲突规则
 │   ├── sync.rs            # SQLite 同步数据接口
 │   ├── comfyui.rs         # ComfyUI 相关全部接口
@@ -162,6 +164,13 @@ user_data/
 - `GET /api/diag/logs?limit=200`：最近日志（limit 1~2000）+ 日志文件列表
 - `POST /api/diag/logs/clear`：清空日志（写一条清空记录）
 
+
+### `src/mcp.rs` + `src/mcp_tools.rs`
+- `POST /mcp`：MCP Streamable HTTP（无状态 JSON-RPC 2.0），支持 `initialize`、`ping`、`notifications/*`（202）、`tools/list`、`tools/call`、`resources/list|read|templates/list`、`prompts/list|get`、`logging/setLevel` 与批量请求；`OPTIONS /mcp` 处理 CORS 预检
+- 安全：`remote_allowed` 默认仅允许本机回环地址（`GRIMOIRE_MCP_ALLOW_REMOTE=1` 放开局域网）；`Origin` 仅允许 `http://127.0.0.1 / localhost / [::1]`
+- `mcp_tools.rs`：55 个工具（标签查询/自定义标签增删改、预设、历史、同步、ComfyUI 工作流与生图/等待、绑定路径与标签图片、LLM、诊断），工具内部通过 `http://127.0.0.1:<port>/api/*` 复用现有接口（行为与 REST 一致，自动享有缓存刷新/日志/安全校验）；`generate_image` 支持 `negative` 自动拼接 `--neg`；`wait_for_generation` 内部轮询；`llm_translate` 缺省参数自动读取已保存 LLM 配置
+- 资源：`grimoire://presets|custom-tags|workflows|history|diag|changelog`；提示词：`tag-pack-from-brief`、`generate-image-from-idea`
+- 日志：`MCP 客户端连接`、`MCP tools/call: <name>` 写入运行日志
 
 ### `src/storage.rs`
 - `merge_tags()`：读取 `data/tags.json`（默认 `{"categories":[],"presets":[]}`）+ `user_data/custom_tags.json`，按分类名合并：同名分类下按子类名合并（tags 数组追加），找不到则追加分类/子类
@@ -336,6 +345,12 @@ user_data/
 | POST | `/api/update/install` | `api_update_install` |
 | GET | `/api/update/changelog` | `api_update_changelog` |
 
+### MCP（`mcp.rs` + `mcp_tools.rs`）
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/mcp` | MCP Streamable HTTP JSON-RPC 2.0（工具/资源/提示词；默认仅本机） |
+| OPTIONS | `/mcp` | CORS 预检（仅本机 Origin） |
+
 ### 诊断 / 运行日志（`diag.rs` + `main.rs`）
 | 方法 | 路径 | Handler |
 |---|---|---|
@@ -399,12 +414,12 @@ user_data/
 
 ## 八、后续待办 / 可继续方向（给新对话参考）
 
-1. **启动脚本 / 打包**（已完成）：`start-rs.bat` 一键启动并自动打开浏览器；`package.bat` / `package.ps1` 生成 `dist/SuperGrimoire-Rust-v1.1.0.zip`（含 exe、static、data、workflows、启动脚本、文档）。
+1. **启动脚本 / 打包**（已完成）：`start-rs.bat` 一键启动并自动打开浏览器；`package.bat` / `package.ps1` 生成 `dist/SuperGrimoire-Rust-v1.2.0.zip`（含 exe、static、data、workflows、启动脚本、文档）。
 2. **日志与诊断**（已完成）：`src/logger.rs` 写 `user_data/logs/app.log`（2MB 滚动 × 5 份）；`/diag.html` 诊断页 + `/api/diag`、`/api/diag/logs`、`/api/diag/logs/clear`。
-3. **前端**：`static/` 基于原版 v1.0.83，Rust 版已改动 `index.html`（标题/标题栏版本号、设置弹窗诊断入口、app.js 缓存参数）、`app.js`（`CURRENT_VERSION='1.1.0'`）并新增 `diag.html`；若后续原版前端改动需手工同步。可考虑把前端资源 `include_dir!` / `rust-embed` 嵌进二进制。
-4. **版本更新同步**：当前版本 `1.1.0`；发版需同步 `Cargo.toml`、`static/index.html`（标题与标题栏）、`static/app.js`（`CURRENT_VERSION`）、`CHANGELOG.md`、`README.md`、`PROJECT_SUMMARY.md`、`DEV.md`、`新手必读.txt` 与 Git 标签 `vX.Y.Z`；运行时版本号由 `env!("CARGO_PKG_VERSION")` 读取。前端「检查更新」仍指向原仓库，后续可改为 Rust 分支 / Release 源。
+3. **前端**：`static/` 基于原版 v1.0.83，Rust 版已改动 `index.html`（标题/标题栏版本号、设置弹窗诊断入口、app.js 缓存参数）、`app.js`（`CURRENT_VERSION='1.2.0'`）并新增 `diag.html`；若后续原版前端改动需手工同步。可考虑把前端资源 `include_dir!` / `rust-embed` 嵌进二进制。
+4. **版本更新同步**：当前版本 `1.2.0`；发版需同步 `Cargo.toml`、`static/index.html`（标题与标题栏）、`static/app.js`（`CURRENT_VERSION`）、`CHANGELOG.md`、`README.md`、`PROJECT_SUMMARY.md`、`DEV.md`、`新手必读.txt` 与 Git 标签 `vX.Y.Z`；运行时版本号由 `env!("CARGO_PKG_VERSION")` 读取。前端「检查更新」仍指向原仓库，后续可改为 Rust 分支 / Release 源。
 5. **自动化测试**：接口回归/安全用例目前为临时脚本，建议沉淀为 `tests/`（纯函数单元测试 + `tower::ServiceExt` 路由集成测试）。
-6. **接口一致性**：Rust 版已补齐原版差异与安全修复（详见 CHANGELOG 1.1.0）。
+6. **接口一致性**：Rust 版已补齐原版差异与安全修复（详见 CHANGELOG）。
 7. **可选新功能**：图片缩略图服务、生图任务服务端持久化与刷新恢复、出图参数一键复用、PWA、数据整体备份/迁移、局域网访问口令等。
 8. **性能**：目录扫描已改 `spawn_blocking`、标签库已加内存缓存、文件已改流式；大目录/大量图片可进一步加缩略图缓存。
 9. **代码整理**：`bind.rs` 中 `_unused_read_json`、`comfyui.rs` 中 `_now_suffix`、`storage.rs` 中 `_unused_map` 为占位函数，可清理。
@@ -435,7 +450,7 @@ GRIMOIRE_PORT=5803 GRIMOIRE_HOME="e:/AI 001/超级魔导书-rs" ./target/release
 
 ---
 
-## 十、v1.1.0 新增：启动 / 打包 / 日志 / 诊断
+## 十、启动 / 打包 / 日志 / 诊断（v1.1.0 新增）
 
 ### 一键启动 `start-rs.bat`
 - 优先运行同目录 `super-grimoire.exe`，否则 `target\release\super-grimoire.exe`
@@ -457,3 +472,15 @@ GRIMOIRE_PORT=5803 GRIMOIRE_HOME="e:/AI 001/超级魔导书-rs" ./target/release
 - `GET /api/diag`：应用信息（版本/启动时间/运行时长/PID/端口/系统/标签缓存）、路径、存储统计（user_data/标签图片/预设/历史/同步记录/日志文件）、ComfyUI 在线与延迟、健康检查列表
 - `GET /api/diag/logs?limit=200`：最近日志行 + 日志文件信息
 - `POST /api/diag/logs/clear`：清空日志并写入一条清空记录
+
+---
+
+## 十一、MCP 智能体接口（v1.2.0 新增，`src/mcp.rs` + `src/mcp_tools.rs`）
+
+- 端点：`POST /mcp`（Streamable HTTP，无状态，响应 `application/json`；通知返回 `202 Accepted`）；`OPTIONS /mcp` 处理本机 CORS 预检
+- 接入方式：MCP 客户端配置 URL `http://127.0.0.1:5802/mcp`；默认仅允许回环地址访问，`GRIMOIRE_MCP_ALLOW_REMOTE=1` 可开放给局域网；Origin 校验只允许本机来源（防 DNS rebinding）
+- 能力：`tools`（55 个工具）、`resources`（6 个只读资源）、`prompts`（2 个提示词模板）；协议版本回显客户端 `protocolVersion`（默认 `2025-06-18`）
+- 实现方式：工具内部通过 `st.http` 请求自身 `http://127.0.0.1:<GRIMOIRE_PORT>/api/*`，复用全部现有处理逻辑（标签缓存失效、严格 JSON 校验、路径穿越防护、运行日志、回收站等）；因此服务必须处于运行状态（stdio 模式未实现，仅 Streamable HTTP）
+- 标签创建：`create_tag` 对应 `/api/custom-tags/add`（分类/子类不存在自动创建）；`create_subcategory` 支持内置大类回退；`list_tag_categories` 返回精简分类树摘要；`get_tags` 支持分类/子类过滤与分页
+- 生图链路：`generate_image`（可自动拼接 `--neg`）→ `wait_for_generation`（内部轮询 `/api/comfyui/result/<id>`，默认 60s / 1.5s 间隔，超时返回 `status=timeout`）
+- 测试：2026-12-19 完成 115 项 MCP 专项测试（协议握手、安全边界、批量请求、全部工具分组、假 ComfyUI/LLM 桩验证、资源/提示词、日志），全部通过
